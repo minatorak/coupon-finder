@@ -40,6 +40,7 @@ Make sure you are logged in to Udemy in ${browserName}:
 To use a different browser, run:
   coupon-finder config --set browser=chrome
   coupon-finder config --set browser=brave
+  coupon-finder config --set browser=opera
   coupon-finder config --set browser=firefox
 
 Error details: ${errorMsg}

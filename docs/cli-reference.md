@@ -19,7 +19,7 @@ Validate the Udemy session in the configured browser and show the authenticated 
 coupon-finder whoami
 ```
 
-The command requires an active Udemy login in Firefox, Chrome, or Brave.
+The command requires an active Udemy login in Firefox, Chrome, Brave, or Opera.
 
 ## `config`
 
@@ -42,7 +42,7 @@ Settings used by current workflow:
 | `sources` | Comma-separated source names | All sources | Sources used by `find` |
 | `sourceParallel` | Boolean | `true` | Run enabled sources concurrently |
 | `parallel` | Positive integer | `4` | Course pages opened concurrently per browser-based source |
-| `browser` | `firefox`, `chrome`, `brave` | `firefox` | Browser used for scraping and Udemy session lookup |
+| `browser` | `firefox`, `chrome`, `brave`, `opera` | `firefox` | Browser used for scraping and Udemy session lookup |
 | `headless` | Boolean | `true` | Hide browser windows used by browser-based scrapers |
 
 Boolean values accept `true`, `false`, `1`, `0`, `yes`, `no`, `y`, `n`, `on`, or `off`.

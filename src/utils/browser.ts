@@ -3,9 +3,19 @@ import { homedir } from "os";
 import { delimiter, join } from "path";
 import { Browser, chromium, firefox } from "playwright";
 import { BrowserType } from "../types";
+import {
+  ensureManagedBrowser,
+  ManagedBrowser,
+} from "./browser-installer";
 import { logger } from "./logger";
 
 type SystemBrowser = Exclude<BrowserType, "chromium">;
+
+export interface BrowserLaunchTarget {
+  engine: "firefox" | "chromium";
+  executablePath?: string;
+  managedBrowser?: ManagedBrowser;
+}
 
 function isExecutable(path: string): boolean {
   try {
@@ -33,6 +43,7 @@ function platformCandidates(browser: SystemBrowser): string[] {
       firefox: "Firefox.app/Contents/MacOS/firefox",
       chrome: "Google Chrome.app/Contents/MacOS/Google Chrome",
       brave: "Brave Browser.app/Contents/MacOS/Brave Browser",
+      opera: "Opera.app/Contents/MacOS/Opera",
     }[browser];
 
     const candidates = [
@@ -54,6 +65,7 @@ function platformCandidates(browser: SystemBrowser): string[] {
       firefox: ["firefox"],
       chrome: ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"],
       brave: ["brave-browser", "brave"],
+      opera: ["opera"],
     }[browser];
     return commands
       .map(executableFromPath)
@@ -80,18 +92,41 @@ export function findBrowserExecutable(browser: BrowserType): string {
     firefox: "Firefox",
     chrome: "Google Chrome or Chromium",
     brave: "Brave",
+    opera: "Opera",
   };
+  const displayName = names[systemBrowser];
   throw new Error(
-    `No ${names[systemBrowser]} executable was found. Install ${names[systemBrowser]}, log in to Udemy, and retry (or set COUPON_FINDER_BROWSER_PATH).`,
+    `No ${displayName} executable was found. Install ${displayName}, log in to Udemy, and retry (or set COUPON_FINDER_BROWSER_PATH).`,
   );
+}
+
+export function resolveBrowserLaunchTarget(
+  browserType: BrowserType,
+): BrowserLaunchTarget {
+  const engine = browserType === "firefox" ? "firefox" : "chromium";
+  const override = process.env.COUPON_FINDER_BROWSER_PATH;
+
+  if (!override && browserType === "firefox") {
+    return { engine, managedBrowser: "firefox" };
+  }
+  if (!override && (browserType === "chrome" || browserType === "chromium")) {
+    return { engine, managedBrowser: "chromium" };
+  }
+
+  return {
+    engine,
+    executablePath: findBrowserExecutable(browserType),
+  };
 }
 
 export async function setupBrowser(
   headless = true,
   browserType: BrowserType = "firefox",
 ): Promise<Browser> {
-  const executablePath = findBrowserExecutable(browserType);
-  const isFirefox = browserType === "firefox";
+  const target = resolveBrowserLaunchTarget(browserType);
+  const executablePath = target.managedBrowser
+    ? await ensureManagedBrowser(target.managedBrowser)
+    : target.executablePath;
   logger.debug(
     `Setting up ${browserType} at ${executablePath} (headless: ${headless})`,
   );
@@ -99,10 +134,10 @@ export async function setupBrowser(
   const launchOptions = {
     headless,
     executablePath,
-    args: isFirefox ? [] : ["--disable-images"],
+    args: target.engine === "firefox" ? [] : ["--disable-images"],
   };
 
-  return isFirefox
+  return target.engine === "firefox"
     ? firefox.launch(launchOptions)
     : chromium.launch(launchOptions);
 }

@@ -73,32 +73,34 @@ function updateConfigField(config: Config, key: string, value: string): Config {
   const updated = { ...config };
 
   switch (key) {
-    case "pages":
+    case "pages": {
       const pages = Number.parseInt(value, 10);
       if (isNaN(pages) || pages < 1) {
         throw new Error("pages must be a positive integer");
       }
       updated.pages = pages;
       break;
+    }
 
     case "browser":
-      if (!["firefox", "chrome", "brave"].includes(value)) {
-        throw new Error("browser must be firefox, chrome, or brave");
+      if (!["firefox", "chrome", "brave", "opera"].includes(value)) {
+        throw new Error("browser must be firefox, chrome, brave, or opera");
       }
-      updated.browser = value as "firefox" | "chrome" | "brave";
+      updated.browser = value as "firefox" | "chrome" | "brave" | "opera";
       break;
 
     case "sourceParallel":
       updated.sourceParallel = parseBoolean(value);
       break;
 
-    case "parallel":
+    case "parallel": {
       const coursePageParallel = Number.parseInt(value, 10);
       if (isNaN(coursePageParallel) || coursePageParallel < 1) {
         throw new Error("parallel must be a positive integer");
       }
       updated.parallel = coursePageParallel;
       break;
+    }
 
     case "headless":
       updated.headless = parseBoolean(value);
@@ -115,7 +117,7 @@ function updateConfigField(config: Config, key: string, value: string): Config {
       updated.resultsDir = value;
       break;
 
-    case "sources":
+    case "sources": {
       const sources = value
         .split(",")
         .map((s) => s.trim())
@@ -125,6 +127,7 @@ function updateConfigField(config: Config, key: string, value: string): Config {
       }
       updated.sources = sources;
       break;
+    }
 
     default:
       throw new Error(`Unknown config key: ${key}`);
@@ -232,11 +235,11 @@ async function askBrowser(
   defaultValue: Config["browser"]
 ): Promise<Config["browser"]> {
   while (true) {
-    const answer = await askText(readline, "Browser (firefox/chrome/brave)", defaultValue);
-    if (["firefox", "chrome", "brave"].includes(answer)) {
+    const answer = await askText(readline, "Browser (firefox/chrome/brave/opera)", defaultValue);
+    if (["firefox", "chrome", "brave", "opera"].includes(answer)) {
       return answer as Config["browser"];
     }
-    console.log("Please enter firefox, chrome, or brave.");
+    console.log("Please enter firefox, chrome, brave, or opera.");
   }
 }
 

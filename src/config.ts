@@ -52,7 +52,9 @@ function normalizeBoolean(value: unknown, fallback: boolean): boolean {
 }
 
 function normalizeBrowser(value: unknown): Config["browser"] {
-  return value === "chrome" || value === "brave" ? value : "firefox";
+  return value === "chrome" || value === "brave" || value === "opera"
+    ? value
+    : "firefox";
 }
 
 function normalizeSources(value: unknown): SourceType[] {
@@ -160,7 +162,8 @@ function quoteToml(value: string): string {
 }
 
 function serializeToml(config: Config): string {
-  return `# Number of pages to scrape from each enabled coupon source.\npages = ${config.pages}\n\n# Coupon sources to scrape. Remove a source to skip it.\nsources = [${config.sources.map(quoteToml).join(", ")}]\n\n# Scrape all enabled sources at the same time.\nsourceParallel = ${config.sourceParallel}\n\n# Maximum course pages to open concurrently for each source.\nparallel = ${config.parallel}\n\n# Browser used to read your logged-in Udemy session (firefox, chrome, or brave).\nbrowser = ${quoteToml(config.browser)}\n\n# Run the installed system browser without showing a window.\nheadless = ${config.headless}\n\n# Look for instructor-wide coupons in addition to course-specific coupons.\nexpandCoupons = ${config.expandCoupons}\n\n# Directory where scraped and checked course results are stored.\nresultsDir = ${quoteToml(config.resultsDir)}\n`;
+  return `# Number of pages to scrape from each enabled coupon source.\npages = ${config.pages}\n\n# Coupon sources to scrape. Remove a source to skip it.\nsources = [${config.sources.map(quoteToml).join(", ")}]\n\n# Scrape all enabled sources at the same time.\nsourceParallel = ${config.sourceParallel}\n\n# Maximum course pages to open concurrently for each source.\nparallel = ${config.parallel}\n\n# Browser used to read your logged-in Udemy session (firefox, chrome, brave, or opera).
+browser = ${quoteToml(config.browser)}\n\n# Run the installed system browser without showing a window.\nheadless = ${config.headless}\n\n# Look for instructor-wide coupons in addition to course-specific coupons.\nexpandCoupons = ${config.expandCoupons}\n\n# Directory where scraped and checked course results are stored.\nresultsDir = ${quoteToml(config.resultsDir)}\n`;
 }
 
 export async function loadConfig(): Promise<Config> {

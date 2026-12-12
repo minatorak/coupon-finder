@@ -14,7 +14,7 @@ export interface UdemyCookies {
   csrfToken: string;
 }
 
-type SupportedBrowser = "firefox" | "chrome" | "brave";
+type SupportedBrowser = "firefox" | "chrome" | "brave" | "opera";
 
 function userHome(): string {
   return process.env.COUPON_FINDER_HOME ?? homedir();
@@ -53,11 +53,13 @@ function findFirefoxProfileWithCookies(): string | null {
   return null;
 }
 
-function chromiumCookieDatabasePaths(browser: "chrome" | "brave"): string[] {
+function chromiumCookieDatabasePaths(browser: "chrome" | "brave" | "opera"): string[] {
   if (process.platform === "darwin") {
     const root = browser === "chrome"
       ? "Library/Application Support/Google/Chrome"
-      : "Library/Application Support/BraveSoftware/Brave-Browser";
+      : browser === "brave"
+        ? "Library/Application Support/BraveSoftware/Brave-Browser"
+        : "Library/Application Support/com.operasoftware.Opera";
     return [join(userHome(), root, "Default/Cookies")];
   }
 
@@ -68,7 +70,9 @@ function chromiumCookieDatabasePaths(browser: "chrome" | "brave"): string[] {
           ".config/google-chrome-for-testing",
           ".config/chromium",
         ]
-      : [".config/BraveSoftware/Brave-Browser"];
+      : browser === "brave"
+        ? [".config/BraveSoftware/Brave-Browser"]
+        : [".config/opera"];
     return roots.map((root) => join(userHome(), root, "Default/Cookies"));
   }
 
@@ -137,7 +141,9 @@ async function readFirefoxCookies(): Promise<UdemyCookies> {
   }
 }
 
-async function readChromiumCookies(browser: "chrome" | "brave"): Promise<UdemyCookies> {
+async function readChromiumCookies(
+  browser: "chrome" | "brave" | "opera",
+): Promise<UdemyCookies> {
   try {
     const cookieDbPath = findSessionDatabase(browser);
     if (!cookieDbPath) {
@@ -164,6 +170,7 @@ export async function readSessionCookies(
       return readFirefoxCookies();
     case "chrome":
     case "brave":
+    case "opera":
       return readChromiumCookies(browser);
     default:
       throw new Error(`Unsupported browser: ${browser}`);

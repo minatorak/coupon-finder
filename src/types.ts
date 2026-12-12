@@ -33,7 +33,7 @@ export interface Config {
   sources: SourceType[];
   sourceParallel: boolean;
   parallel: number;
-  browser: "firefox" | "chrome" | "brave";
+  browser: "firefox" | "chrome" | "brave" | "opera";
   headless: boolean;
   expandCoupons: boolean;
   resultsDir: string;
@@ -46,7 +46,7 @@ export interface BrowserPlugin {
   findSessionFile(): Promise<string>;
 }
 
-export type BrowserType = "firefox" | "chrome" | "brave" | "chromium";
+export type BrowserType = "firefox" | "chrome" | "brave" | "chromium" | "opera";
 
 export interface ScraperPlugin {
   name: SourceType;

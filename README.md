@@ -16,7 +16,7 @@ Installed releases support:
 
 You also need:
 
-- Firefox, Chrome, or Brave installed
+- Firefox, Chrome, Brave, or Opera installed
 - Active Udemy login in selected browser
 - `curl`, `openssl`, and `mktemp` for installer
 
@@ -36,7 +36,7 @@ coupon-finder --version
 
 ## Quick start
 
-1. Log in to [Udemy](https://www.udemy.com/) in Firefox, Chrome, or Brave.
+1. Log in to [Udemy](https://www.udemy.com/) in Firefox, Chrome, Brave, or Opera.
 2. Select browser when not using Firefox:
 
    ```bash

@@ -13,7 +13,7 @@ import { SourceType } from "./types";
 import { chromium, firefox } from "playwright";
 // Static import: bun compile embeds it, so the release smoke never needs
 // node_modules on the machine running the compiled binary.
-import { registry as coreBundleExports } from "playwright-core/lib/coreBundle";
+import { registry } from "playwright-core/lib/coreBundle";
 
 function parseFindOptions(args: string[]): FindOptions {
   const options: FindOptions = {};
@@ -38,29 +38,16 @@ function parseFindOptions(args: string[]): FindOptions {
   return options;
 }
 
-interface BrowserRegistry {
-  findExecutable(
-    browser: "chromium" | "firefox"
-  ): {
-    directory?: string;
-    executablePath?: () => string;
-    downloadURLs?: string[];
-  } | undefined;
-}
-
 async function releaseSmoke(): Promise<void> {
   if (!chromium || !firefox) {
     throw new Error("Packaged Playwright browser types are unavailable.");
   }
-  const registryExports = coreBundleExports as unknown as {
-    registry?: BrowserRegistry;
-  };
-  const registry = registryExports.registry;
-  if (!registry?.findExecutable) {
+  const playwrightRegistry = registry?.registry;
+  if (!playwrightRegistry?.findExecutable) {
     throw new Error("Packaged Playwright browser registry is unavailable.");
   }
   for (const browser of ["chromium", "firefox"] as const) {
-    const executable = registry.findExecutable(browser);
+    const executable = playwrightRegistry.findExecutable(browser);
     const executablePath = executable?.executablePath;
     if (
       !executable?.directory ||
@@ -183,7 +170,7 @@ For more info, visit: https://github.com/minatorak/coupon-finder
   `);
 }
 
-main().catch((error) => {
+await main().catch((error) => {
   logger.error(`Fatal error: ${error instanceof Error ? error.message : error}`);
   process.exit(1);
 });
