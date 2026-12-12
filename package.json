@@ -1,6 +1,6 @@
 {
   "name": "coupon-finder",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "type": "module",
   "bin": "./src/cli.ts",
   "scripts": {
@@ -12,7 +12,8 @@
     "test": "bun test"
   },
   "dependencies": {
-    "playwright": "1.65.0"
+    "playwright": "1.65.0",
+    "playwright-core": "1.65.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4"
