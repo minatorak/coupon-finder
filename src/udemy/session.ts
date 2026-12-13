@@ -7,6 +7,7 @@ import {
   unlinkSync,
 } from "fs";
 import { Database } from "bun:sqlite";
+import { decryptChromiumCookieValue } from "./chromium-decrypt";
 import { logger } from "../utils/logger";
 
 export interface UdemyCookies {
@@ -90,6 +91,31 @@ function copyDatabaseToTemp(sourcePath: string, browser: SupportedBrowser): stri
   return tempPath;
 }
 
+interface CookieRow {
+  name: string;
+  value: string;
+  encrypted_value?: Uint8Array;
+}
+
+function cookieValueFromRow(
+  browser: SupportedBrowser,
+  row: CookieRow,
+): string {
+  if (row.value) {
+    return row.value.replace(/^"(.*)"$/, "$1");
+  }
+  if (
+    row.encrypted_value && row.encrypted_value.length > 0 &&
+    browser !== "firefox"
+  ) {
+    return decryptChromiumCookieValue(row.encrypted_value, browser).replace(
+      /^"(.*)"$/,
+      "$1",
+    );
+  }
+  return "";
+}
+
 function readCookiesFromDatabase(
   sourcePath: string,
   browser: SupportedBrowser,
@@ -99,14 +125,20 @@ function readCookiesFromDatabase(
   try {
     const db = new Database(tempPath);
     const cookies: UdemyCookies = { authToken: "", csrfToken: "" };
-    const rows = db.query(query).all() as Array<{ name: string; value: string }>;
+    const rows = db.query(query).all() as CookieRow[];
 
     for (const row of rows) {
+      // Only decrypt the cookies we need; other rows may use layouts that
+      // cannot be validated and must not fail the whole read.
+      if (row.name !== "access_token" && row.name !== "csrftoken") {
+        continue;
+      }
+      const value = cookieValueFromRow(browser, row);
       if (row.name === "access_token") {
-        cookies.authToken = row.value.replace(/^"(.*)"$/, "$1");
+        cookies.authToken = value;
       }
       if (row.name === "csrftoken") {
-        cookies.csrfToken = row.value.replace(/^"(.*)"$/, "$1");
+        cookies.csrfToken = value;
       }
     }
 
@@ -152,7 +184,7 @@ async function readChromiumCookies(
     return readCookiesFromDatabase(
       cookieDbPath,
       browser,
-      "SELECT name, value FROM cookies WHERE host_key LIKE '%udemy.com%'",
+      "SELECT name, value, encrypted_value FROM cookies WHERE host_key LIKE '%udemy.com%'",
     );
   } catch (error) {
     logger.error(`Failed to read ${browser} cookies: ${error}`);
